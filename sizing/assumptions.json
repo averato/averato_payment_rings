@@ -1,0 +1,165 @@
+{
+ "_about": "Inputs for experiments E-15 (reserve cost) and E-16 (money quantity) of Averato Payment Rings v0.0.3 (proposal). Every value is an assumption for discussion, labelled with its basis. Replace with sourced or measured values before any claim is made.",
+ "economy": {
+  "population": {
+   "values": [
+    10000,
+    100000,
+    500000,
+    1000000
+   ],
+   "basis": "v0.0.2 example (10,000) and model v0.2.0 reference scales"
+  },
+  "monthly_spending_eur_per_person": {
+   "value": 1500,
+   "basis": "v0.0.2 §2.8 illustrative"
+  },
+  "money_stock_months_of_spending": {
+   "values": [
+    0.5,
+    1,
+    2
+   ],
+   "basis": "v0.0.2 assumes 1; swept"
+  },
+  "kwh_value_eur": {
+   "value": 0.15,
+   "basis": "v0.0.2 §2.8 v_CT"
+  },
+  "electricity_use_kwh_per_person_year": {
+   "value": 5000,
+   "basis": "approximate: all city electricity (homes, firms, services) per inhabitant, Bulgaria-like; to be sourced"
+  },
+  "interest_rate_per_year": {
+   "value": 0.04,
+   "basis": "approximate cost of capital for carrying stocks"
+  }
+ },
+ "reserve_classes": {
+  "battery": {
+   "energy_capex_eur_per_kwh": [
+    100,
+    200,
+    380
+   ],
+   "life_years": 15,
+   "opex_share_per_year": 0.02,
+   "holds_energy_value": false,
+   "basis": "v0.0.2 §2.8 uses 200 €/kWh; upper point ≈ Berkeley Lab 2025 sample, ~$412/kWh installed (cited in the external review of v0.0.3, 11 Dec 2026); power electronics included",
+   "round_trip_efficiency": 0.88,
+   "standing_loss_share_per_year": 0.02
+  },
+  "pumped_hydro": {
+   "energy_capex_eur_per_kwh": [
+    20,
+    60,
+    100
+   ],
+   "life_years": 50,
+   "opex_share_per_year": 0.01,
+   "holds_energy_value": false,
+   "basis": "approximate, site dependent; to be sourced",
+   "round_trip_efficiency": 0.78,
+   "standing_loss_share_per_year": 0.01
+  },
+  "hydrogen_cavern": {
+   "energy_capex_eur_per_kwh": [
+    0.5,
+    1,
+    2.5
+   ],
+   "life_years": 30,
+   "opex_share_per_year": 0.02,
+   "holds_energy_value": true,
+   "fuel_cost_eur_per_kwh_e": 0.3,
+   "basis": "salt-cavern storage; upper point ≈ €2.50/kWh (2025) from the energy-system study cited in the external review; electrolysis and reconversion counted under power; geology required",
+   "round_trip_efficiency": 0.35,
+   "standing_loss_share_per_year": 0.01
+  },
+  "fuel_inventory": {
+   "energy_capex_eur_per_kwh": [
+    0.01,
+    0.03,
+    0.05
+   ],
+   "life_years": 30,
+   "opex_share_per_year": 0.02,
+   "holds_energy_value": true,
+   "fuel_cost_eur_per_kwh_e": 0.18,
+   "basis": "approximate: tank storage; fuel at ~0.07 €/kWh thermal and ~40 % conversion efficiency; conversion plant counted under power",
+   "round_trip_efficiency": 0.4,
+   "standing_loss_share_per_year": 0.0
+  }
+ },
+ "power": {
+  "peak_to_average_load": {
+   "value": 1.8,
+   "basis": "approximate city load profile"
+  },
+  "generation_capex_eur_per_kw": {
+   "hydrogen_cavern": 2500,
+   "fuel_inventory": 900,
+   "battery": 0,
+   "pumped_hydro": 0,
+   "basis": "approximate: hydrogen = electrolyser + fuel cell/turbine per kW (review: conversion must be counted separately); fuel = engines/turbines; battery and pumped-hydro power included in their energy cost (flagged simplification)"
+  },
+  "generation_life_years": 25
+ },
+ "crisis_buffer": {
+  "essential_load_share": {
+   "values": [
+    0.1,
+    0.2
+   ],
+   "basis": "share of average city load deemed essential; OPEN (v0.0.2 Q12)"
+  },
+  "duration_hours": {
+   "values": [
+    72,
+    168
+   ],
+   "basis": "3 days and 7 days; to be set by the design authority"
+  },
+  "class": "battery"
+ },
+ "money_quantity": {
+  "energy_share_of_spending": {
+   "scenarios": {
+    "human_economy_low": 0.02,
+    "human_economy_mid": 0.04,
+    "human_economy_high": 0.05,
+    "mixed_economy": 0.1,
+    "agent_heavy": 0.25,
+    "agent_dominated": 0.4
+   },
+   "basis": "human values approximate (electricity share of spending); agent scenarios are hypotheses for E-16, not data"
+  },
+  "settlement_cycle_months": {
+   "values": [
+    0.5,
+    1
+   ],
+   "basis": "Consumer Ring cycle; test city uses one day"
+  },
+  "velocity_per_month": {
+   "values": [
+    1,
+    2,
+    4,
+    8,
+    15
+   ],
+   "basis": "transactions per unit of money per month; v0.0.2's sizing implies 1. Real-world figures vary widely; E-16 sweeps them (external review R02)"
+  },
+  "circulating_share": {
+   "values": [
+    1.0,
+    0.8,
+    0.6
+   ],
+   "basis": "share of total CT available for transactions (not in escrow, credit reserves, programme or fund accounts) (review §2, §5.1)"
+  },
+  "delivery_issuance_note": "Outstanding delivery-issued CT ≈ one settlement cycle of internal electricity use, valued at par (1 CT = 1 kWh at the reference kWh value)."
+ },
+ "_review": "Revised on 11 Dec 2026 after the external technical review of v0.0.3 (issues R01, R02, R09): lifecycle costs incl. conversion and losses; velocity and circulating share explicit."
+}

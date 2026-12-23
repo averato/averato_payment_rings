@@ -1,0 +1,7 @@
+{application, ars_swarm, [
+    {description, "Averato Payment Rings: individual participants as eSE entities, the arsim kernel as their Ledger"},
+    {vsn, "0.1.0"},
+    {registered, []},
+    {applications, [kernel, stdlib, ars_kernel, ars_econ, ese]},
+    {env, []}
+]}.

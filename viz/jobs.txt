@@ -1,0 +1,8 @@
+ind_60_crisis K-4 agent_heavy c_d automatic 60 12 individual 4 3
+ind_250 K-4 agent_heavy none automatic 250 3 individual 2 1
+ind_600 K-4 agent_heavy none automatic 600 1 individual 2 1
+grp_human_energy K-4 human c_c automatic 2000 12 groups 2 6
+grp_agents_simultaneous K-4 agent_heavy c_d automatic 2000 12 groups 2 6
+grp_at1_energy_automatic K-4b agent_heavy c_c automatic 2000 12 groups 2 6
+grp_at1_energy_prudent K-4b agent_heavy c_c prudent 2000 12 groups 2 6
+grp_at1_compromised K-4b agent_heavy c_e automatic 2000 12 groups 2 6

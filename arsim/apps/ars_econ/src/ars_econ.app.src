@@ -1,0 +1,7 @@
+{application, ars_econ, [
+    {description, "Averato Payment Rings: the simulated economy (D0 decision rules) on the accounting kernel"},
+    {vsn, "0.1.0"},
+    {registered, []},
+    {applications, [kernel, stdlib, ars_kernel]},
+    {env, []}
+]}.

@@ -1,0 +1,7 @@
+{application, ars_exp, [
+    {description, "Averato Payment Rings: configurations, registries, experiment runs as PQCF tasks"},
+    {vsn, "0.1.0"},
+    {registered, []},
+    {applications, [kernel, stdlib, crypto, ars_kernel, ars_econ, pq]},
+    {env, [{task_modules, [ars_run_task]}]}
+]}.

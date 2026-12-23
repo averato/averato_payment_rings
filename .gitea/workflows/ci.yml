@@ -1,0 +1,21 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  arsim:
+    runs-on: ubuntu-latest
+    container:
+      image: erlang:27
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain for PQCF's NIF
+        run: curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.90.0
+      - name: Build, test, check
+        working-directory: arsim
+        run: |
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rebar3 compile
+          rebar3 eunit
+          rebar3 xref
+          rebar3 dialyzer

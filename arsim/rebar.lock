@@ -1,0 +1,8 @@
+[{<<"ese">>,
+  {git,"https://github.com/quanterall/eagent-swarm-engine.git",
+       {ref,"a844ade6c468e180f667fa679279f772e382857e"}},
+  0},
+ {<<"pq">>,
+  {git,"https://github.com/quanterall/pqcf.git",
+       {ref,"8bc04c6580d5146f36b6d3c5249b8f909ec946ec"}},
+  0}].

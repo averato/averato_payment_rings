@@ -1,0 +1,507 @@
+<title>Rings in Motion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an operations-room board — the economy as a live schematic on the left, the instrument panel on the right,
+   transport controls and the timeline across the top. Rings carry their own colour everywhere. */
+:root {
+  --bg: #0e141b; --panel: #151d27; --line: #243140; --fg: #dfe7ef; --muted: #8a9bb0;
+  --ct: #e8ab2e; --at: #4cc6ec; --it: #5cc26f; --bridge: #c58af0; --alarm: #ef6a5a; --crisis: rgba(239,106,90,.16);
+  --node: #6d8096; --node-hi: #dfe7ef; --focus: #4cc6ec;
+  --display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #eef1f5; --panel: #ffffff; --line: #d3dbe5; --fg: #17212c; --muted: #5d6e82;
+  --ct: #b9790a; --at: #0a8db5; --it: #2f8f43; --bridge: #8a4fc2; --alarm: #c8402f; --crisis: rgba(200,64,47,.12);
+  --node: #8a99ab; --node-hi: #17212c; --focus: #0a8db5; color-scheme: light } }
+:root[data-theme="light"] {
+  --bg: #eef1f5; --panel: #ffffff; --line: #d3dbe5; --fg: #17212c; --muted: #5d6e82;
+  --ct: #b9790a; --at: #0a8db5; --it: #2f8f43; --bridge: #8a4fc2; --alarm: #c8402f; --crisis: rgba(200,64,47,.12);
+  --node: #8a99ab; --node-hi: #17212c; --focus: #0a8db5; color-scheme: light }
+:root[data-theme="dark"] {
+  --bg: #0e141b; --panel: #151d27; --line: #243140; --fg: #dfe7ef; --muted: #8a9bb0;
+  --ct: #e8ab2e; --at: #4cc6ec; --it: #5cc26f; --bridge: #c58af0; --alarm: #ef6a5a; --crisis: rgba(239,106,90,.16);
+  --node: #6d8096; --node-hi: #dfe7ef; --focus: #4cc6ec; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 var(--body); padding: 14px 16px 24px; }
+.wrap { max-width: 1440px; margin: 0 auto; display: grid; gap: 12px }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px }
+h1 { font: 700 26px/1 var(--display); letter-spacing: .01em; margin: 0; text-wrap: balance }
+.sub { color: var(--muted); max-width: 72ch }
+.badge { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--alarm);
+  border: 1px solid var(--alarm); padding: 4px 7px; border-radius: 3px }
+
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px }
+.group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.label { font: 600 11px/1 var(--display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted) }
+select, button { font: 500 13px/1 var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 4px; padding: 7px 10px; cursor: pointer }
+select { max-width: 100%; min-width: 0 }
+button[aria-pressed="true"] { border-color: var(--focus); color: var(--focus) }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px }
+.seg { display: inline-flex } .seg button { border-radius: 0; margin-left: -1px } .seg button:first-child { border-radius: 4px 0 0 4px; margin-left: 0 }
+.seg button:last-child { border-radius: 0 4px 4px 0 }
+.ring-ct[aria-pressed="true"] { color: var(--ct); border-color: var(--ct) }
+.ring-at[aria-pressed="true"] { color: var(--at); border-color: var(--at) }
+.ring-it[aria-pressed="true"] { color: var(--it); border-color: var(--it) }
+#play { min-width: 74px; font-weight: 600 }
+
+.timeline { display: grid; gap: 4px }
+.track { position: relative; height: 26px }
+#bands { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 4px; background: var(--panel); border: 1px solid var(--line) }
+#scrub { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: .0001; cursor: pointer }
+.clock { display: flex; flex-wrap: wrap; gap: 4px 18px; font: 500 13px/1.2 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums }
+.clock b { color: var(--fg); font-weight: 500 }
+
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px }
+@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr) } }
+.stage { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; min-width: 0; overflow: hidden }
+#cv { display: block; width: 100%; height: min(70vh, 720px); min-height: 360px }
+.legend { position: absolute; left: 10px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; font: 12px/1.2 var(--body); color: var(--muted); pointer-events: none }
+.legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font: 500 14px var(--mono) }
+
+aside { display: grid; gap: 10px; align-content: start; min-width: 0 }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; min-width: 0 }
+.card h2 { font: 600 12px/1 var(--display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-variant-numeric: tabular-nums }
+.kv span:nth-child(even) { font-family: var(--mono); text-align: right }
+.sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: 0 }
+canvas.spark { width: 100%; height: 46px; display: block; margin-top: 6px }
+.cond { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { font: 500 12px/1 var(--body); padding: 5px 8px; border-radius: 12px; border: 1px solid var(--line); color: var(--muted) }
+.chip.on { border-color: var(--alarm); color: var(--alarm) }
+.ticker { font: 12px/1.45 var(--mono); color: var(--muted); max-height: 140px; overflow: auto; display: grid; gap: 2px }
+.ticker .it { color: var(--it) } .ticker .gov { color: var(--alarm) }
+.note { color: var(--muted); font-size: 12.5px; max-width: 75ch }
+.note b { color: var(--fg); font-weight: 600 }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Rings in Motion</h1>
+    <span class="badge">Simulation — not real data</span>
+    <p class="sub">Payments between the participants of a simulated Averato economy, as the arsim Ledger settled them: the
+      Consumer Ring (CT), the Agent Ring (AT) and the Investment Ring (IT), separately or together.</p>
+  </header>
+
+  <div class="bar" role="toolbar" aria-label="Replay controls">
+    <div class="group"><span class="label">Economy</span><select id="dataset" aria-label="Economy"></select></div>
+    <div class="group"><span class="label">Ring</span>
+      <div class="seg" id="rings">
+        <button data-ring="all" aria-pressed="true">All rings</button>
+        <button data-ring="0" class="ring-ct" aria-pressed="false">CT · consumer</button>
+        <button data-ring="1" class="ring-at" aria-pressed="false">AT · agents</button>
+        <button data-ring="3" class="ring-it" aria-pressed="false">IT · investment</button>
+      </div></div>
+    <div class="group"><span class="label">1 second =</span>
+      <div class="seg" id="scales">
+        <button data-scale="60" aria-pressed="true">1 hour</button>
+        <button data-scale="1440" aria-pressed="false">1 day</button>
+        <button data-scale="10080" aria-pressed="false">1 week</button>
+        <button data-scale="43200" aria-pressed="false">1 month</button>
+      </div></div>
+    <div class="group"><button id="play" aria-pressed="false">Play</button><button id="restart">Restart</button></div>
+  </div>
+
+  <div class="timeline">
+    <div class="track"><canvas id="bands" aria-hidden="true"></canvas>
+      <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Simulated time"></div>
+    <div class="clock" aria-live="off">
+      <span>Month <b id="cMonth">1</b></span><span>Day <b id="cDay">1</b></span><span>Time <b id="cTime">00:00</b></span>
+      <span>Payments shown <b id="cShown">0</b></span><span id="cSampled"></span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="stage">
+      <canvas id="cv" aria-label="Animated payments between participants"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--ct)"></i>CT payment</span><span><i style="background:var(--at)"></i>AT payment</span>
+        <span><i style="background:var(--it)"></i>IT units</span><span><i style="background:var(--bridge)"></i>CT ↔ AT bridge</span>
+      </div>
+      <div class="loading" id="loading">Loading the replay…</div>
+    </div>
+    <aside>
+      <div class="card"><h2>This economy</h2><div class="kv" id="kEconomy"></div></div>
+      <div class="card"><h2>Today</h2><div class="kv" id="kToday"></div></div>
+      <div class="card"><h2>Money in the rings</h2><div class="kv" id="kStocks"></div><canvas class="spark" id="spark" aria-label="Money over time"></canvas></div>
+      <div class="card"><h2>Month</h2><div class="kv" id="kMonth"></div><canvas class="spark" id="sparkCont" aria-label="Payment continuity by month"></canvas></div>
+      <div class="card"><h2>Conditions</h2><div class="cond" id="kCond"></div></div>
+      <div class="card"><h2>Investment Ring and Gate</h2><div class="ticker" id="kEvents"><span>No events yet.</span></div></div>
+    </aside>
+  </div>
+
+  <p class="note"><b>How to read it.</b> Each dot is a participant (households by income class on the outer ring of their region,
+    firms inside, the producer at the centre, agents beside their owners, investors near the producer); national
+    participants sit between the regions. Each moving point is a payment. Issuance comes from the top centre and
+    burning goes to the bottom centre. <b>Times of day are for display</b>: the Ledger settles once a simulated day, and each payment is shown at the
+    time its kind has in a real day (wages 09:00, shopping 08:00–20:00, agents' compute around the clock, owners' income
+    18:00, bills on the last evening of the month). When more payments happen than can be drawn, a sample is drawn and
+    each point stands for several. Grouped economies show one dot per group and spread each day's flows over the day.</p>
+</div>
+
+<script>
+(() => {
+'use strict';
+const DATASETS = [
+  { file: 'ind_60_crisis.json', label: '60 households · individual · 12 months · simultaneous crisis (K-4)' },
+  { file: 'ind_250.json', label: '250 households · individual · 3 months (K-4)' },
+  { file: 'ind_600.json', label: '600 households · individual · 1 month (K-4)' },
+  { file: 'grp_agents_simultaneous.json', label: '2,000 households · grouped · 12 months · simultaneous crisis (K-4)' },
+  { file: 'grp_human_energy.json', label: '2,000 households · grouped · 12 months · energy crisis, human profile (K-4)' },
+  { file: 'grp_at1_energy_automatic.json', label: '2,000 households · grouped · energy crisis, AT-1 automatic settlement (K-4b)' },
+  { file: 'grp_at1_energy_prudent.json', label: '2,000 households · grouped · energy crisis, AT-1 prudent settlement (K-4b)' },
+  { file: 'grp_at1_compromised.json', label: '2,000 households · grouped · compromised agents (K-4b)' }
+];
+const RING_NAME = ['CT', 'AT', 'bridge', 'IT'];
+const $ = id => document.getElementById(id);
+const css = () => getComputedStyle(document.documentElement);
+let colors = {};
+function readColors() {
+  const s = css();
+  for (const k of ['ct', 'at', 'it', 'bridge', 'alarm', 'node', 'node-hi', 'muted', 'line', 'fg', 'crisis', 'panel']) colors[k] = s.getPropertyValue('--' + k).trim();
+}
+readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); drawBands(); });
+new MutationObserver(() => { readColors(); drawBands(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+const ringColor = r => r === 0 ? colors.ct : r === 1 ? colors.at : r === 3 ? colors.it : colors.bridge;
+
+// ---------------------------------------------------------------- state
+let M = null;              // the loaded model
+let simT = 0, playing = false, scale = 60, ringFilter = 'all', cursor = 0, lastFrame = 0, shownToday = 0, shownDay = 0;
+const particles = [];
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+
+// ---------------------------------------------------------------- loading
+const sel = $('dataset');
+DATASETS.forEach((d, i) => { const o = document.createElement('option'); o.value = i; o.textContent = d.label; sel.appendChild(o); });
+let saved = 0; try { saved = +localStorage.getItem('rings-motion-ds') || 0; } catch (e) {}
+sel.value = Math.min(saved, DATASETS.length - 1);
+sel.addEventListener('change', () => { try { localStorage.setItem('rings-motion-ds', sel.value); } catch (e) {} load(DATASETS[+sel.value]); });
+
+async function load(ds) {
+  $('loading').hidden = false; $('loading').textContent = 'Loading the replay…';
+  playing = false; setPlay();
+  try {
+    const r = await fetch(ds.file);
+    if (!r.ok) throw new Error(r.status + ' ' + r.statusText);
+    M = build(await r.json());
+    $('loading').hidden = true;
+    restart(); layout(); drawBands(); economyCard(); render(0);
+    playing = true; setPlay();
+  } catch (e) {
+    $('loading').textContent = 'This replay could not be loaded (' + e.message + '). Choose another economy.';
+  }
+}
+
+// ---------------------------------------------------------------- model
+function build(d) {
+  const run = d.run, days = d.days, nDays = days.length;
+  let nodes, pay;
+  if (d.participants) {
+    nodes = d.participants.map(p => ({ i: p.i, kind: p.kind, region: p.region || 0, cls: p.class || 0, id: p.id || p.kind }));
+    pay = d.payments.map(p => [(p[0] - 1) * 1440 + p[1], p[2], p[3], p[4], p[5] / 100]);
+  } else {
+    // grouped: one node per group; each day's flow is spread over the day as a few points
+    const ids = new Set(d.groups.map(g => g.id));
+    days.forEach(day => day.flows.forEach(f => { ids.add(f[0]); ids.add(f[1]); }));
+    const list = [...ids].map(id => ({ id, ...groupKind(id) }));
+    const idx = new Map(list.map((n, i) => [n.id, i]));
+    nodes = list.map((n, i) => ({ i, kind: n.kind, region: n.region, cls: 0, id: n.id, group: true,
+      members: (d.groups.find(g => g.id === n.id) || {}).members || 0 }));
+    pay = []; let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    days.forEach((day, k) => day.flows.forEach(f => {
+      const ring = f[2] === 'ct' ? 0 : f[2] === 'at' ? 1 : f[2] === 'it' ? 3 : 2;
+      const n = Math.max(1, Math.min(24, Math.round(Math.log10(f[3] + 1) * 4)));
+      for (let j = 0; j < n; j++) pay.push([k * 1440 + Math.floor(rnd() * 1440), idx.get(f[0]), idx.get(f[1]), ring, f[3] / n]);
+    }));
+  }
+  pay.sort((a, b) => a[0] - b[0]);
+  const perDay = new Array(nDays).fill(0);
+  pay.forEach(p => { const k = Math.floor(p[0] / 1440); if (k < nDays) perDay[k]++; });
+  const totals = days.map(day => { const t = { ct: 0, at: 0, it: 0 };
+    for (const g in day.stocks) { t.ct += day.stocks[g].ct || 0; t.at += day.stocks[g].at || 0; t.it += day.stocks[g].it || 0; } return t; });
+  return { run, days, months: d.months || [], nodes, pay, perDay, totals, end: nDays * 1440, individual: !!d.participants,
+           kinds: countKinds(nodes, d) };
+}
+function groupKind(id) {
+  const m = id.match(/^(\w+)\/(\d+)$/);
+  if (m) return { kind: { households: 'household', firms: 'firm', agents: 'agent', producer: 'producer', investors: 'investor' }[m[1]] || m[1], region: +m[2] };
+  const k = { mint: 'issuance', burn: 'burning', national_firm: 'firm', data_centre: 'provider' }[id] || id;
+  return { kind: k, region: 0 };
+}
+function countKinds(nodes, d) {
+  const c = {};
+  if (d.participants) nodes.forEach(n => c[n.kind] = (c[n.kind] || 0) + 1);
+  else d.groups.forEach(g => { const k = groupKind(g.id).kind; c[k] = (c[k] || 0) + g.members; });
+  return c;
+}
+
+// ---------------------------------------------------------------- layout
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (M) layout();
+}
+window.addEventListener('resize', () => { resize(); drawBands(); });
+
+function layout() {
+  const regions = [...new Set(M.nodes.filter(n => n.region > 0).map(n => n.region))].sort((a, b) => a - b);
+  const R = regions.length || 1;
+  // regions on the two sides, national participants in the middle column
+  const centres = {};
+  regions.forEach((r, k) => {
+    const side = k % 2, row = Math.floor(k / 2), rows = Math.ceil(R / 2);
+    centres[r] = { x: side === 0 ? W * 0.25 : W * 0.75, y: H * (row + 0.5) / rows };
+  });
+  if (R === 1) centres[regions[0]] = { x: W * 0.36, y: H * 0.5 };
+  const rad = Math.min(W * (R === 1 ? 0.3 : 0.21), H / (2 * Math.ceil(R / 2)) * 0.86);
+  const mid = R === 1 ? W * 0.8 : W * 0.5;
+  const special = { issuance: [mid, H * 0.07], burning: [mid, H * 0.93], loss_fund: [mid + 0.07 * W, H * 0.86],
+                    locked_at: [mid - 0.06 * W, H * 0.6], escrow: [mid + 0.06 * W, H * 0.14], rogue: [mid - 0.07 * W, H * 0.8] };
+  const byRegionKind = {};
+  M.nodes.forEach(n => { const k = n.region + '|' + n.kind; (byRegionKind[k] = byRegionKind[k] || []).push(n); });
+  M.nodes.forEach(n => {
+    if (special[n.kind]) { [n.x, n.y] = special[n.kind]; n.r = 7; return; }
+    if (n.region === 0) {  // national firm, data centre
+      if (n.kind === 'firm') { n.x = mid; n.y = H * 0.32; } else { n.x = mid; n.y = H * 0.55; }
+      n.r = M.individual ? 9 : 12; return;
+    }
+    const c = centres[n.region], list = byRegionKind[n.region + '|' + n.kind], k = list.indexOf(n), N = list.length;
+    if (!M.individual) {
+      const at = { household: [0, -0.62], firm: [0.55, 0.15], producer: [0, 0.05], agent: [-0.62, -0.3], investor: [-0.35, 0.55] }[n.kind] || [0, 0];
+      n.x = c.x + at[0] * rad; n.y = c.y + at[1] * rad; n.r = 12 + Math.min(18, Math.sqrt(n.members || 1) / 3); return;
+    }
+    if (n.kind === 'household') {
+      const a = -Math.PI / 2 + 2 * Math.PI * (k + 0.5) / N; const rr = rad * (0.78 + 0.05 * ((n.cls || 3) - 3) / 2);
+      n.x = c.x + Math.cos(a) * rr; n.y = c.y + Math.sin(a) * rr; n.a = a; n.r = 2.2 + (n.cls || 1) * 0.35;
+    } else if (n.kind === 'firm') {
+      const a = -Math.PI / 2 + 2 * Math.PI * (k + 0.5) / N; n.x = c.x + Math.cos(a) * rad * 0.38; n.y = c.y + Math.sin(a) * rad * 0.38; n.r = 5;
+    } else if (n.kind === 'producer') { n.x = c.x; n.y = c.y; n.r = 8; }
+    else if (n.kind === 'investor') { const a = 2 * Math.PI * k / N; n.x = c.x + Math.cos(a) * rad * 0.16; n.y = c.y + Math.sin(a) * rad * 0.16; n.r = 3.2; }
+    else if (n.kind === 'agent') { n.r = 1.8; n.pending = true; }
+    else { n.x = c.x; n.y = c.y; n.r = 4; }
+  });
+  // agents sit just outside their owner's household
+  if (M.individual) {
+    const byId = new Map(M.nodes.filter(n => n.kind === 'household').map(n => [n.id, n]));
+    M.nodes.filter(n => n.pending).forEach(n => {
+      const owner = byId.get(n.id.replace(/^\{a,(.*)\}$/, '$1'));
+      if (owner) { n.x = owner.x + Math.cos(owner.a) * 11; n.y = owner.y + Math.sin(owner.a) * 11; } else { n.x = mid; n.y = H * 0.5; }
+    });
+  }
+  M.centres = centres; M.rad = rad; M.mid = mid; M.regions = regions;
+}
+
+// ---------------------------------------------------------------- timeline
+function drawBands() {
+  if (!M) return;
+  const b = $('bands'), r = b.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  b.width = Math.round(r.width * d); b.height = Math.round(r.height * d);
+  const g = b.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height);
+  const run = M.run, dpm = run.days_per_month || 30, total = M.end;
+  if (run.crisis && run.crisis !== 'none') {
+    const s = (run.crisis_start_month * dpm) * 1440, e = s + (run.crisis === 'c_e' ? 30 : run.crisis_months * dpm) * 1440;
+    g.fillStyle = colors.crisis; g.fillRect(r.width * s / total, 0, r.width * Math.min(total - s, e - s) / total, r.height);
+  }
+  // payments per day as a faint histogram
+  const max = Math.max(...M.perDay, 1); g.fillStyle = colors.line;
+  M.perDay.forEach((n, k) => { const h = (r.height - 6) * n / max; g.fillRect(r.width * k / M.days.length, r.height - 3 - h, Math.max(1, r.width / M.days.length - 0.5), h); });
+  g.strokeStyle = colors.muted; g.globalAlpha = .5;
+  for (let m = 1; m < M.days.length / dpm; m++) { const x = r.width * m * dpm / M.days.length; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, r.height); g.stroke(); }
+  g.globalAlpha = 1;
+  const x = r.width * simT / total; g.fillStyle = colors.fg; g.fillRect(x - 1, 0, 2, r.height);
+}
+$('scrub').addEventListener('input', e => { if (!M) return; simT = M.end * e.target.value / 1000; cursor = lowerBound(simT); particles.length = 0; drawBands(); });
+function lowerBound(t) { let lo = 0, hi = M.pay.length; while (lo < hi) { const m = (lo + hi) >> 1; if (M.pay[m][0] < t) lo = m + 1; else hi = m; } return lo; }
+
+// ---------------------------------------------------------------- controls
+function setPlay() { $('play').textContent = playing ? 'Pause' : 'Play'; $('play').setAttribute('aria-pressed', playing); }
+$('play').addEventListener('click', () => { if (!M) return; if (simT >= M.end) restart(); playing = !playing; setPlay(); });
+$('restart').addEventListener('click', () => { restart(); });
+function restart() { simT = 0; cursor = 0; particles.length = 0; shownToday = 0; shownDay = 0; drawBands(); }
+function pick(group, attr, onSet) {
+  group.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    group.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); onSet(b.dataset[attr]); });
+}
+pick($('rings'), 'ring', v => { ringFilter = v; particles.length = 0; });
+pick($('scales'), 'scale', v => { scale = +v; });
+
+// ---------------------------------------------------------------- animation
+const LIFE = 0.9, BUDGET = 260;   // seconds a point travels; points started per frame at most
+function frame(ts) {
+  const dt = lastFrame ? Math.min(0.1, (ts - lastFrame) / 1000) : 0; lastFrame = ts;
+  if (M && playing) {
+    const t1 = Math.min(M.end, simT + scale * dt);
+    let j = cursor; while (j < M.pay.length && M.pay[j][0] <= t1) j++;
+    const n = j - cursor, stride = n > BUDGET ? n / BUDGET : 1;
+    for (let k = 0; k < n; k += stride) emit(M.pay[cursor + Math.floor(k)], ts / 1000, stride);
+    const day = Math.floor(t1 / 1440); if (day !== shownDay) { shownDay = day; shownToday = 0; }
+    shownToday += n; $('cSampled').textContent = stride > 1 ? 'each point ≈ ' + Math.round(stride) + ' payments' : '';
+    cursor = j; simT = t1;
+    if (simT >= M.end) { playing = false; setPlay(); }
+    $('scrub').value = Math.round(1000 * simT / M.end);
+    if (Math.floor(ts / 250) !== Math.floor((ts - dt * 1000) / 250)) drawBands();
+  }
+  render(ts / 1000);
+  requestAnimationFrame(frame);
+}
+function emit(p, now, weight) {
+  const ring = p[3];
+  if (ringFilter !== 'all') { const f = +ringFilter; if (!(ring === f || (ring === 2 && (f === 0 || f === 1)))) return; }
+  const a = M.nodes[p[1]], b = M.nodes[p[2]]; if (!a || !b || a === b) return;
+  a.act = 1; b.act = 1;
+  particles.push({ a, b, born: now, ring, size: Math.min(4.5, 1.1 + Math.log10(1 + p[4] * weight) * 0.6) });
+}
+function visibleKind(kind) {
+  if (ringFilter === 'all') return true;
+  const f = +ringFilter;
+  const sets = { 0: ['household', 'firm', 'producer', 'issuance', 'burning', 'loss_fund', 'provider'],
+                 1: ['agent', 'provider', 'producer', 'issuance', 'burning', 'household', 'locked_at', 'rogue'],
+                 3: ['investor', 'producer', 'issuance', 'burning'] };
+  return sets[f].includes(kind);
+}
+function render(now) {
+  ctx.clearRect(0, 0, W, H);
+  if (!M) return;
+  // region outlines and names
+  ctx.font = '600 12px "Barlow Semi Condensed", "Arial Narrow", sans-serif'; ctx.textAlign = 'center';
+  M.regions.forEach(r => { const c = M.centres[r]; ctx.strokeStyle = colors.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(c.x, c.y, M.rad * 0.95, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = colors.muted; ctx.fillText(('REGION ' + r + (M.run.hq_regions.includes(r) ? ' · HQ, DATA CENTRE' : '')), c.x, c.y - M.rad * 0.95 - 6); });
+  // particles
+  ctx.globalCompositeOperation = 'source-over';
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i], u = (now - p.born) / LIFE;
+    if (u >= 1) { particles.splice(i, 1); continue; }
+    const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    const mx = (p.a.x + p.b.x) / 2 + (p.b.y - p.a.y) * 0.12, my = (p.a.y + p.b.y) / 2 - (p.b.x - p.a.x) * 0.12;
+    const x = (1 - e) * (1 - e) * p.a.x + 2 * (1 - e) * e * mx + e * e * p.b.x;
+    const y = (1 - e) * (1 - e) * p.a.y + 2 * (1 - e) * e * my + e * e * p.b.y;
+    ctx.globalAlpha = 0.25 + 0.75 * Math.sin(Math.PI * u);
+    ctx.fillStyle = ringColor(p.ring); ctx.beginPath(); ctx.arc(x, y, p.size, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // nodes
+  const day = M.days[Math.min(M.days.length - 1, Math.floor(simT / 1440))];
+  M.nodes.forEach(n => {
+    if (n.x === undefined) return;
+    const vis = visibleKind(n.kind); n.act = (n.act || 0) * 0.93;
+    ctx.globalAlpha = vis ? 0.55 + 0.45 * Math.min(1, n.act) : 0.12;
+    ctx.fillStyle = n.act > 0.2 && vis ? colors['node-hi'] : colors.node;
+    if (n.kind === 'issuance' || n.kind === 'burning' || n.kind === 'loss_fund' || n.kind === 'locked_at' || n.kind === 'rogue' || n.kind === 'escrow') {
+      ctx.strokeStyle = n.kind === 'rogue' ? colors.alarm : colors.muted; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = vis ? 0.9 : 0.25; ctx.fillStyle = colors.muted; ctx.font = '500 11px "IBM Plex Mono", monospace';
+      ctx.fillText({ issuance: 'issuance', burning: 'burning', loss_fund: 'loss fund', locked_at: 'locked AT', rogue: 'rogue', escrow: 'escrow' }[n.kind], n.x, n.y + (n.y > H / 2 ? n.r + 13 : -n.r - 6));
+    } else {
+      ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+      if (!M.individual || n.region === 0 || n.kind === 'producer') {
+        ctx.globalAlpha = vis ? 0.9 : 0.3; ctx.fillStyle = colors.muted; ctx.font = '500 11px "IBM Plex Sans", sans-serif';
+        const lab = n.region === 0 ? (n.kind === 'firm' ? 'national firm' : 'data centre') :
+          ({ household: 'households', firm: 'firms', producer: 'producer', agent: 'agents', investor: 'investors' }[n.kind] || n.kind);
+        ctx.fillText(lab + (n.group && n.members ? ' · ' + n.members.toLocaleString() : ''), n.x, n.y + n.r + 13);
+      }
+      if (!M.individual && day && day.blocked[n.id] && n.members) {   // share of the group blocked
+        ctx.globalAlpha = 1; ctx.strokeStyle = colors.alarm; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 4, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * Math.min(1, day.blocked[n.id] / n.members)); ctx.stroke();
+      }
+    }
+  });
+  ctx.globalAlpha = 1;
+  panel(day);
+}
+
+// ---------------------------------------------------------------- panel
+const fmt = n => Math.round(n).toLocaleString('en-GB');
+function kv(el, rows) { el.innerHTML = rows.map(([k, v, c]) => '<span>' + (c ? '<i class="sw" style="background:var(--' + c + ')"></i>' : '') + k + '</span><span>' + v + '</span>').join(''); }
+function economyCard() {
+  const k = M.kinds, run = M.run;
+  kv($('kEconomy'), [['Households', fmt(k.household || 0)], ['Firms', fmt(k.firm || 0)], ['AI agents', fmt(k.agent || 0)],
+    ['Investors', fmt(k.investor || 0)], ['Producers · data centres', fmt(k.producer || 0) + ' · ' + fmt(k.provider || 0)],
+    ['Regions', run.regions.length], ['Configuration', run.configuration + (run.agent_settlement === 'prudent' ? ' · prudent' : '')],
+    ['Crisis', { none: 'none', c_b: 'credit contraction', c_c: 'energy −40 %', c_d: 'simultaneous', c_e: 'compromised agents' }[run.crisis] || run.crisis],
+    ['Detail', M.individual ? 'every participant' : 'groups']]);
+}
+let lastPanelDay = -1, lastPanelTick = 0;
+function panel(day) {
+  const t = simT, dIdx = Math.min(M.days.length - 1, Math.floor(t / 1440)), dpm = M.run.days_per_month || 30;
+  $('cMonth').textContent = Math.floor(dIdx / dpm) + 1; $('cDay').textContent = dIdx + 1;
+  const mins = Math.floor(t % 1440); $('cTime').textContent = String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
+  $('cShown').textContent = fmt(shownToday) + ' today';
+  const now = performance.now(); if (dIdx === lastPanelDay && now - lastPanelTick < 400) return; lastPanelTick = now;
+  if (!day) return;
+  const pd = day.paid || {};
+  const row = (k, lab) => { const v = pd[k]; return v ? [lab, fmt(v[1]) + ' / ' + fmt(v[0])] : [lab, '—']; };
+  kv($('kToday'), [['Payments settled', fmt(M.perDay[dIdx] || 0)], row('wages', 'Wages paid / due (CT)'), row('purchases', 'Purchases (CT)'),
+    row('energy', 'Electricity kWh served / needed'), row('compute', 'Agents’ compute (AT)'), row('it_fulfilment', 'Delivered in kind (IT, kWh)')]);
+  const tot = M.totals[dIdx];
+  kv($('kStocks'), [['CT in circulation', fmt(tot.ct), 'ct'], ['AT in circulation', fmt(tot.at), 'at'], ['IT units outstanding', fmt(tot.it), 'it']]);
+  spark($('spark'), dIdx);
+  const m = M.months[Math.floor(dIdx / dpm)];
+  if (m) kv($('kMonth'), [['Payment continuity', m.payment_continuity == null ? '—' : (m.payment_continuity / 10).toFixed(1) + ' %'],
+    ['Households’ electricity', m.essential_consumption == null ? '—' : (m.essential_consumption / 10).toFixed(1) + ' %'],
+    ['Firms blocked at month end', fmt(m.firms_blocked || 0)], ['Households blocked', fmt(m.households_blocked || 0)]]);
+  sparkCont($('sparkCont'), Math.floor(dIdx / dpm));
+  const c = day.conditions || {}, gen = Object.values(c.generation || {});
+  $('kCond').innerHTML = [
+    ['Generation ' + (gen.length ? Math.min(...gen) + ' %' : '100 %'), gen.length > 0],
+    ['Firms losing customers: ' + (c.firms_losing_demand || 0), (c.firms_losing_demand || 0) > 0],
+    ['Data centre ' + (c.provider_down ? 'down' : 'up'), !!c.provider_down],
+    ['Credit limits cut', (c.governance || []).length > 0]].map(([l, on]) => '<span class="chip' + (on ? ' on' : '') + '">' + l + '</span>').join('');
+  if (dIdx !== lastPanelDay) {
+    lastPanelDay = dIdx;
+    const ev = [];
+    for (let k = Math.max(0, dIdx - 40); k <= dIdx; k++) {
+      const D = M.days[k];
+      (D.events || []).forEach(e => ev.push('<span class="it">Day ' + (k + 1) + ' · ' + eventText(e) + '</span>'));
+      (D.conditions.governance || []).forEach(g => ev.push('<span class="gov">Day ' + (k + 1) + ' · governance: ' + g.replace('cut_limits', 'credit limits cut to') + ' %</span>'));
+    }
+    $('kEvents').innerHTML = ev.length ? ev.slice(-30).reverse().join('') : '<span>No events in the last 40 days.</span>';
+  }
+}
+function eventText(e) {
+  const eur = c => '€' + (c / 100).toLocaleString('en-GB', { maximumFractionDigits: 0 });
+  if (e.kind === 'subscription') return 'investor ' + e.investor + ' subscribed ' + eur(e.eur_cents) + ' (Gate, euros)';
+  if (e.kind === 'issue') return 'series ' + e.series + ' issued ' + e.units + ' IT units';
+  if (e.kind === 'transfer') return e.from + ' → ' + e.to + ': ' + e.units + ' IT at the formula price ' + eur(e.eur_cents);
+  return e.kind;
+}
+function sizeCanvas(c) { const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  if (c.width !== Math.round(r.width * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
+  const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, r.width, r.height]; }
+function spark(c, upto) {
+  const [g, w, h] = sizeCanvas(c); g.clearRect(0, 0, w, h);
+  const series = [['ct', 'ct'], ['at', 'at'], ['it', 'it']];
+  series.forEach(([k, col]) => {
+    const vals = M.totals.map(t => t[k]), max = Math.max(...vals, 1);
+    g.strokeStyle = colors[col]; g.lineWidth = 1.5; g.beginPath();
+    vals.forEach((v, i) => { const x = w * i / Math.max(1, vals.length - 1), y = h - 3 - (h - 6) * v / max; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.globalAlpha = 0.9; g.stroke(); g.globalAlpha = 1;
+  });
+  const x = w * upto / Math.max(1, M.totals.length - 1); g.fillStyle = colors.fg; g.fillRect(x - 0.5, 0, 1, h);
+}
+function sparkCont(c, upto) {
+  const [g, w, h] = sizeCanvas(c); g.clearRect(0, 0, w, h);
+  const n = M.months.length || 1, bw = w / n;
+  M.months.forEach((m, i) => { const v = (m.payment_continuity || 0) / 1000, bh = (h - 4) * v;
+    g.fillStyle = i === upto ? colors.fg : (v < 0.9 ? colors.alarm : colors.muted); g.globalAlpha = i <= upto ? 0.9 : 0.3;
+    g.fillRect(i * bw + 1, h - bh, Math.max(1, bw - 2), bh); });
+  g.globalAlpha = 1;
+}
+
+resize();
+load(DATASETS[+sel.value]);
+requestAnimationFrame(frame);
+})();
+</script>

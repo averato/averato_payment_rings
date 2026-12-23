@@ -1,0 +1,63 @@
+state_id,symbol,name,unit,type,frequency,scope,definition_or_rule
+STATE-001,N,represented population,persons,parameter,annual/monthly,economy,Sum of cohort weights.
+STATE-002,w_n,cohort population weight,persons/cohort,parameter,fixed per run or demographic update,cohort n,Each participant represented exactly once.
+STATE-003,M_CT,outstanding CT supply,CT,stock,monthly,Consumer Ring,Sum of all CT account balances.
+STATE-004,M_IT,outstanding IT supply,IT,stock,monthly,Investment Ring,Sum of all IT account balances.
+STATE-005,B_CT[a],CT balance by account,CT,stock,event/monthly,account a,Include escrow and settlement accounts once.
+STATE-006,B_IT[a],IT balance by account,IT,stock,event/monthly,account a,Include project escrow accounts once.
+STATE-007,E_inventory[a],reserve asset inventory,native carrier unit,stock,hourly,asset a,Convert to net deliverable electrical energy for coverage.
+STATE-008,E_CT,net reserve allocated to CT,kWh-equivalent,stock,hourly/monthly,CT reserve pool,Exclusive allocation only.
+STATE-009,E_IT,net reserve allocated to IT,kWh-equivalent,stock,hourly/monthly,IT reserve pool,Exclusive allocation only.
+STATE-010,E_U,verified unallocated reserve,kWh-equivalent,stock,hourly/monthly,reserve pool,Not eligible for both ring allocations.
+STATE-011,E_O,ineligible/unverified reserve,native carrier unit,stock,event/hourly,asset/lot,Never supports issuance.
+STATE-012,P_dis[a],available discharge power,kW,state,hourly,asset a,Net of outages and connection constraints.
+STATE-013,CR_E[j],energy coverage by ring,ratio,derived,hourly/monthly,ring j,Use regime-specific denominator.
+STATE-014,"CR_P[j,w]",power coverage by ring/window,ratio,derived,hourly,ring j and window,Not a substitute for energy coverage.
+STATE-015,"G[r,h]",generation,kWh/interval,flow,hourly,node r,Measured or scenario input.
+STATE-016,"I[r,h]",energy imports,kWh/interval,flow,hourly,node r,From external/connected node.
+STATE-017,"X[r,h]",energy exports,kWh/interval,flow,hourly,node r,Crosses system boundary.
+STATE-018,"C[r,h]",energy consumption,kWh/interval,flow,hourly,node r,Separate essential/flexible sectors.
+STATE-019,"Ch[a,h]",energy charged,kWh/interval,flow,hourly,asset a,Power-limited.
+STATE-020,"D[a,h]",energy discharged,kWh/interval,flow,hourly,asset a,Power-limited.
+STATE-021,"R_energy[r,h]",energy balance residual,kWh/interval,residual,hourly,node r,Must be zero unexplained.
+STATE-022,R_CT[t],CT monetary residual,CT subunits,residual,monthly,system,Must be zero unexplained.
+STATE-023,R_IT[t],IT monetary residual,IT subunits,residual,monthly,system,Must be zero unexplained.
+STATE-024,"R_goods[g,t]",goods inventory residual,native good units,residual,monthly,good g,Must be zero unexplained.
+STATE-025,R_round_CT[t],CT rounding carry,CT subunits,residual account,monthly,system,Explicitly posted and bounded.
+STATE-026,R_round_IT[t],IT rounding carry,IT subunits,residual account,monthly,system,Explicitly posted and bounded.
+STATE-027,R_round_E[t],energy rounding carry,energy subunits,residual account,hourly/monthly,system,Explicitly posted and bounded.
+STATE-028,"Inv[i,g]",firm inventory of good g,native good units,stock,monthly,firm i,Ownership/account location required.
+STATE-029,"Q[i,g]",firm production of good g,native good units/month,flow,monthly,firm i,Limited by capacity and inputs.
+STATE-030,K[i],productive capital,capacity or constant-price units,stock,monthly,firm i,Investment completion and depreciation.
+STATE-031,L[i],firm employment,hours or FTE-months,stock/flow,monthly,firm i,Matched with household labour supply.
+STATE-032,A[i],firm productivity index,index,state,monthly,firm i,Exogenous then endogenous innovation.
+STATE-033,p[g],goods/service price,CT/native unit,price,monthly,market g,Price formation rule identified.
+STATE-034,Yd[n],household disposable CT income,CT/month,flow,monthly,household/cohort n,"Reconciles wage, income and transfers."
+STATE-035,Cspend[n],household CT consumption spending,CT/month,flow,monthly,household/cohort n,Reconciles payments for goods/services.
+STATE-036,"c[n,g]",household consumption,native units/month,flow,monthly,household/cohort n,"Actual consumption, not purchases alone."
+STATE-037,"ITcommit[k,p]",investor IT committed to project,IT,commitment/stock,monthly,investor k/project p,Escrow commitment.
+STATE-038,IT_committed_unsecured[p],IT committed without secured real resources,IT-equivalent project measure,stock/derived,monthly,project p,Tracks nominal commitments without inputs.
+STATE-039,CTbudget[p],CT procurement funds secured,CT,stock,monthly,project p,Actual available CT only.
+STATE-040,R_need_unsecured[p],remaining real-resource need,input-specific quantities,stock/derived,monthly,project p,Labour/material/energy/equipment needs.
+STATE-041,Progress[p],project progress,0–1 or stage,state,monthly,project p,State machine.
+STATE-042,Z_p,project success outcome,binary/event,event,project lifecycle,project p,Random only in stochastic runs.
+STATE-043,E_gate,verified Gate energy acquired,kWh-equivalent,flow,hourly/monthly,Gate,Must be measured at boundary.
+STATE-044,F_gate,external fiat spent at Gate,external currency,flow,transaction/monthly,Gate/counterparty,External-fiat exposure metric.
+STATE-045,State[j],crisis status by ring,categorical,state,event/hourly/monthly,ring j,Derived from objective triggers.
+STATE-046,Q_red[j],redemption queue,kWh-equivalent claim or token units,stock,hourly,ring j,Only if regime provides redemption claim.
+STATE-047,Q_goods[g],unfilled goods demand queue,native good units,stock/flow,monthly,market g,Only if backorders are enabled.
+STATE-048,Q_labour[s],unfilled labour demand / supply,hours/FTE,stock/flow,monthly,sector s,Vacancies and unemployment separately.
+STATE-049,X_fiat,external-fiat exposure ratio,ratio,derived,monthly,economy,Definition in §9.7.
+STATE-050,PT_E(H),external energy price pass-through,elasticity,derived,by experiment/horizon,economy,Controlled-shock estimate.
+STATE-051,AggError_x,aggregation error,ratio / native unit,derived,by experiment,metric x,Compared with higher-resolution reference.
+STATE-052,R_claims,claims ledger residual,claim units/value,residual,monthly,claims type,Only when claims ledger enabled.
+STATE-053,SR[p],project real-resource security ratio,ratio,derived,monthly,project p,Constant-price value of verified inputs and binding contracts divided by required input value; bounded 0–1.
+STATE-054,X_conv[H],effective convertibility share,ratio,derived,by experiment/horizon,CT/IT system,Maximum direct/indirect conversion volume over horizon divided by outstanding value in common numeraire.
+STATE-055,X_fiat,direct external-fiat exposure ratio,ratio,derived,monthly,economy,Internal settlement value dependent on external fiat divided by internal settlement value.
+STATE-056,PT_E[H],external energy price pass-through,elasticity,derived,by experiment/horizon,economy,Controlled-shock response of internal real-price index to external energy price.
+STATE-057,"R_capital[s,t]",productive capital stock-flow residual,capital unit,residual,monthly,sector s,"Capital additions, depreciation, disposals and closing capital reconcile."
+STATE-058,"R_project[p,t]",project account/resource residual,project accounting unit,residual,monthly,project p,"IT commitments, CT procurement, resources and project uses reconcile."
+STATE-059,P2_bridge[t],project-only bridge volume,IT or CT-equivalent/month,flow,monthly,project escrow,Actual P2 execution volume after transition validation.
+STATE-060,Q_red_age[j],redemption queue age distribution,hours/days,state,hourly,ring j,Age of unserved valid claims; only where redemption exists.
+STATE-061,U_goods[g],unmet goods demand,native good units,flow,monthly,market g,Demand not allocated because supply/inventory/priority constrained.
+STATE-062,L_unmatched[s],unmatched labour supply/demand,hours or FTE,flow/state,monthly,sector s,Record unemployment and unfilled vacancies separately.

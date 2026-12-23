@@ -1,0 +1,83 @@
+parameter_id,symbol,name,unit,class,baseline_or_reference,uncertainty_or_allowed_range,source_or_justification,modules_and_experiments,status
+PAR-001,q_CT,CT reference energy denomination,kWh-equivalent/CT,policy/definition,1,fixed,Defined by current token denomination; not a redemption promise by itself.,"§1.3, §4",fixed definition
+PAR-002,q_IT,IT reference energy denomination,kWh-equivalent/IT,policy/definition,1000,fixed,Defined by current token denomination; not a redemption promise by itself.,"§1.3, §4",fixed definition
+PAR-003,backing_regime,Selected backing/redemption regime,categorical,policy,RC-1:C; RC-2:A; RC-3:C,"{A,B,C,D}",Explicit reference configurations in §0.8.,"§4, §11, E-02/E-07",reference variants
+PAR-004,procurement_architecture,Investment procurement architecture,categorical,policy,RC-1/2:P1; RC-3:P2,"{P1,P2,P3}",P1/P2/P3 defined in §0.8 and §7.5.,"§7, E-09",reference variants
+PAR-005,b_CT,CT backing operating buffer,ratio,policy,TBD,TBD; non-negative,Requires risk/replenishment analysis; not a redemption substitute.,"§3.7, §4.4, E-02",TBD
+PAR-006,b_IT,IT backing operating buffer,ratio,policy,TBD,TBD; non-negative,Requires risk/replenishment analysis.,"§3.7, §4.4, E-02",TBD
+PAR-007,eta_ch[a],Asset charging efficiency,ratio,physical,Per asset / TBD,Asset datasheet range,Measured or sourced engineering parameter.,"§3.3, E-02",sourced/measured required
+PAR-008,eta_dis[a],Asset discharging efficiency,ratio,physical,Per asset / TBD,Asset datasheet range,Measured or sourced engineering parameter.,"§3.3, E-02",sourced/measured required
+PAR-009,sigma[a],Hourly standing loss / self-discharge,1/hour,physical,Per asset / TBD,Asset datasheet range,Measured or sourced engineering parameter.,"§3.3, E-02",sourced/measured required
+PAR-010,E_max[a],Usable energy capacity,kWh or carrier-unit,physical,Per asset / TBD,Asset limit,Must distinguish raw carrier from net deliverable electrical kWh.,"§3.3, E-02",sourced/measured required
+PAR-011,P_ch[a],Maximum charging power,kW,physical,Per asset / TBD,Asset limit,Connection and equipment constraints.,"§3.3, §3.7",sourced/measured required
+PAR-012,P_dis[a],Maximum discharge power,kW,physical,Per asset / TBD,Asset limit,At defined delivery boundary.,"§3.3, §3.7, E-07",sourced/measured required
+PAR-013,eta_conversion[a],Carrier-to-electricity conversion factor,ratio,physical,Per asset / TBD,Technology-specific range,Net deliverable electricity after conversion.,"§3.4, E-02",sourced/measured required
+PAR-014,h[a],Reserve asset haircut,ratio,policy/physical,TBD by asset,0–1,"Captures uncertainty, degradation, delivery and operational risk; avoid double counting known losses.","§3.4, E-02",calibrate
+PAR-015,E_committed[a],Already committed reserve quantity,kWh-equivalent,state,Calculated,0 to inventory,Must be backed by unique lot-level commitments.,"§3.4, §3.6",calculated
+PAR-016,P_reserve_window,Power-coverage stress window,hours,policy,TBD,Positive duration,Must correspond to redemption/service promise.,"§3.7, E-07",TBD
+PAR-017,theta_reserve_capex,Maximum acceptable reserve capital-cost ratio,ratio,policy,TBD threshold,TBD,Set before final reserve-feasibility validation.,"§3.8, E-02",TBD acceptance threshold
+PAR-018,theta_reserve_carry,Maximum acceptable annual reserve carrying-cost ratio,ratio/year,policy,TBD threshold,TBD,Set before final reserve-feasibility validation.,"§3.8, E-02",TBD acceptance threshold
+PAR-019,theta_reserve_output,Maximum annual reserve cost share of real output,ratio,policy,TBD threshold,TBD,Set before final validation.,"§3.8, E-02",TBD acceptance threshold
+PAR-020,c_n,Household marginal propensity to consume,ratio,behavioural,TBD by cohort,0–1 or model-bounded,Calibrate to analogue data or sensitivity range.,"§5.4, E-05",TBD/calibrate
+PAR-021,chi_n,Household drawdown propensity from excess balances,ratio,behavioural,TBD by cohort,TBD,Transparent D0 heuristic.,§5.4,TBD/calibrate
+PAR-022,B_target[n],Target household CT balance,CT,behavioural,TBD by cohort,Non-negative,Desired liquid balance; distribution must be documented.,"§5.4, §5.6",TBD/calibrate
+PAR-023,"omega[n,g]",Household consumption preference weights,share,behavioural,TBD; sum to 1,Non-negative; sum=1,For CES or basket demand.,§5.4,TBD/calibrate
+PAR-024,sigma_CES[n],Household substitution elasticity,dimensionless,behavioural/economic,TBD,Positive; exclude singular case or define limit,Must be dimensionally and economically justified.,§5.4,TBD/calibrate
+PAR-025,alpha_i,Firm capital elasticity,dimensionless,economic,TBD by sector,0–1 or estimated range,Production elasticities must be jointly specified.,§6.2,TBD/calibrate
+PAR-026,beta_i,Firm labour elasticity,dimensionless,economic,TBD by sector,0–1 or estimated range,Production elasticities must be jointly specified.,§6.2,TBD/calibrate
+PAR-027,gamma_i,Firm energy elasticity,dimensionless,economic,TBD by sector,0–1 or estimated range,Production elasticities must be jointly specified.,§6.2,TBD/calibrate
+PAR-028,delta_i,Firm materials elasticity,dimensionless,economic,TBD by sector,0–1 or estimated range,Production elasticities must be jointly specified.,§6.2,TBD/calibrate
+PAR-029,zeta_i,Inventory target adjustment coefficient,ratio,behavioural,TBD,Bounded range to avoid unstable output plans,D0 production-plan rule.,§6.3,TBD
+PAR-030,lambda_w,Wage adjustment speed,1/month,economic/behavioural,TBD,Non-negative bounded,Tune for stability and compare alternatives.,§6.5,TBD
+PAR-031,lambda_p[g],Price adjustment speed,1/month,economic/behavioural,TBD by good,Non-negative bounded,Must include supply-zero handling and max step.,§6.7,TBD
+PAR-032,epsilon_g,Goods-price denominator regulariser,physical-unit equivalent,computational,TBD by good,"Positive, unit-consistent",Numerical guard; sensitivity must be small and documented.,§6.7,TBD
+PAR-033,delta_K,Capital depreciation rate,1/month,physical/economic,TBD by asset class,0–1 per period,Empirical engineering/economic basis.,§7.7,TBD/calibrate
+PAR-034,pi_p,Project technical success probability,probability,behavioural/economic,TBD by project class,0–1,Must not be set to guarantee R&D success.,"§7, §8",TBD/calibrate
+PAR-035,project_duration[p],Project duration,months,physical/economic,TBD by project type,Positive,Distribution for uncertain project delays.,"§7, E-09",TBD/calibrate
+PAR-036,IT_committed_unsecured,IT commitment lacking secured real inputs,IT,state/derived,Calculated,Non-negative,Track project-level commitments until CT procurement and physical inputs are secured.,"§7.4, E-09",calculated
+PAR-037,CT_procurement_secured,CT actually available for project procurement,CT,state,Calculated,Non-negative,"Must be actual segregated balance, not a promise.","§7.4, §7.5",calculated
+PAR-038,lambda_adopt,Technology adoption sensitivity,dimensionless,behavioural,TBD,Bounded,Part of adoption function; compare against no-learning baseline.,§8.4,TBD
+PAR-039,theta0[p],Adoption intercept,dimensionless,behavioural,TBD,TBD,Adoption baseline.,§8.4,TBD
+PAR-040,theta1[p],Adoption benefit coefficient,1/benefit-unit,behavioural,TBD,TBD,Must define benefit units.,§8.4,TBD
+PAR-041,theta2[p],Adoption cost coefficient,1/cost-unit,behavioural,TBD,TBD,Must define cost units.,§8.4,TBD
+PAR-042,theta3[p],Network effect coefficient,1/network-unit,behavioural,TBD,TBD,Network measure to be defined.,§8.4,TBD
+PAR-043,gate_fee,External Gate fee,external currency or CT per unit,policy/economic,TBD by route,Non-negative,Include explicit denomination and recipient.,"§9, E-03",TBD
+PAR-044,gate_delay,Gate verification/settlement delay,hours or days,physical/governance,TBD by route,Non-negative,Include uncertainty and queueing.,"§9, E-03",TBD
+PAR-045,P_redemption_window,Redemption promised delivery rate/window,kW / hours,policy/physical,TBD by regime,Positive if redemption enabled,Must align power-coverage definition.,"§4, §11, E-07",TBD
+PAR-046,theta_arb,Maximum tolerated risk-adjusted arbitrage margin,external currency or ratio,policy,TBD threshold,TBD,Pre-register before Gate validation.,"§9.7, E-03",TBD acceptance threshold
+PAR-047,theta_pass,Maximum acceptable external energy price pass-through,elasticity,policy,TBD threshold,TBD,Pre-register horizon and confidence interval.,"§9.7, E-03",TBD acceptance threshold
+PAR-048,theta_fiat,Maximum acceptable external-fiat exposure ratio,ratio,policy,TBD threshold,0–1,Pre-register scope and denominator.,"§9.7, E-03",TBD acceptance threshold
+PAR-049,theta_unsecured,Maximum IT commitment unsecured threshold,IT or share,policy,TBD threshold,TBD,Pre-register threshold and time duration.,"§7.4, E-09",TBD acceptance threshold
+PAR-050,tau_project,Maximum project resource-securing lag,months,policy/economic,TBD,Positive duration,Use project-class specific values where justified.,"§7.4, E-09",TBD
+PAR-051,theta_agg,Maximum accepted aggregation error,ratio,computational/policy,TBD threshold,Non-negative,Set separately for each reported metric.,"§15.7, E-12",TBD acceptance threshold
+PAR-052,x_floor,Aggregation error denominator floor,unit of metric x,computational,TBD by metric,Positive,Avoid unstable relative error near zero; report absolute error too.,§15.7,TBD
+PAR-053,tol_energy,Energy reconciliation tolerance,kWh or fixed-point subunit,computational,TBD,Non-negative,Tolerance does not permit unexplained residual.,"§2.9, §17",TBD
+PAR-054,tol_money,CT/IT reconciliation tolerance,CT/IT subunits,computational,TBD,Non-negative,Exact integer-subunit reconciliation preferred.,"§2.9, §17",TBD
+PAR-055,tol_goods,Inventory reconciliation tolerance,native good unit,computational,TBD by good,Non-negative,Use native physical units.,"§2.9, §17",TBD
+PAR-056,tol_capital,Capital reconciliation tolerance,native capital unit,computational,TBD by asset,Non-negative,Use declared physical/capital unit.,"§2.9, §17",TBD
+PAR-057,rounding_mode,Authoritative ledger rounding method,categorical,computational,TBD; define per conversion,enumerated,Must have deterministic tie-breaking and carry account.,"§1.4, §2.9",TBD
+PAR-058,cohort_count[n],Number of cohorts by role,agents/cohorts,computational,per scale profile,positive integer,Report represented population weight.,§15,scale profile
+PAR-059,aggregation_level,Representation level,categorical,computational,L0/L1/L2,"L0, L1 or L2",Must be reported by process.,§15.7,run config
+PAR-060,lambda_expectation,Adaptive expectation smoothing coefficient,ratio,behavioural,Disabled in MM-1–MM-4; TBD later,0–1,Optional D2 only.,§13.10,optional
+PAR-061,shock_magnitude,Exogenous shock magnitude,variable-specific,physical/economic,scenario-defined,scenario range,"Specify variable, magnitude, duration, correlation and anticipation.","§14, §19",scenario input
+PAR-062,shock_duration,Exogenous shock duration,hours/months,physical/economic,scenario-defined,positive duration,Time unit must match affected module.,"§14, §19",scenario input
+PAR-063,policy_priority_order,Rationing priority ladder,categorical ordered list,policy,E default specified in §13.9,valid unique tiers,Record order and within-tier allocation rule.,"§11, §13.9",reference rule
+PAR-064,redemption_allocation_rule,Redemption queue rule,categorical,policy,pro-rata reference,pro-rata/FIFO/priority,Only relevant to redemption regimes.,"§11, §13.9",reference rule
+PAR-065,site_concentration_limit,Maximum reserve share per site,ratio,policy,TBD,0–1,Set before concentration validation.,"§3.5, §9.7, E-02",TBD acceptance threshold
+PAR-066,custodian_concentration_limit,Maximum reserve share per custodian,ratio,policy,TBD,0–1,Set before concentration validation.,"§9.7, E-14",TBD acceptance threshold
+PAR-067,technology_concentration_limit,Maximum reserve share per technology,ratio,policy,TBD,0–1,Set before concentration validation.,"§3.2, §9.7",TBD acceptance threshold
+PAR-068,replication_count,Monte Carlo replications,count,computational,TBD per experiment,positive integer,Set by statistical precision/power objective.,"§20.4, §19",experiment config
+PAR-069,random_seed,Run random seed,integer,computational,per run,integer,Persist to allow exact replay.,"§20.4, §14",run config
+PAR-070,dt_energy,Energy simulation time step,hours,computational,1 hour reference,positive and divisor/handled interval,Redemption runs require hourly or finer resolution.,"§1.2, §15.9",reference definition
+PAR-071,rho_CT,CT reserve issuance coefficient in non-par cap regime,ratio,policy,1.0 in RC-1/RC-3 reference; sensitivity required,0–1 by baseline convention unless explicit overcollateral policy,"Defines an issuance cap, not holder redemption rights.","§4.6, RC-1/RC-3, E-02",reference + sensitivity
+PAR-072,rho_IT,IT reserve issuance coefficient in non-par cap regime,ratio,policy,1.0 in RC-1/RC-3 reference; sensitivity required,0–1 by baseline convention unless explicit overcollateral policy,"Defines an issuance cap, not holder redemption rights.","§4.6, RC-1/RC-3, E-02",reference + sensitivity
+PAR-073,P2_bridge_rate_max,Maximum P2 bridge flow per period,IT/month,policy,TBD,non-negative,"Project-only, rate-limited bridge; not general convertibility.","§0.8, §4.6, E-09",TBD
+PAR-074,P2_bridge_share_max,Maximum P2 bridge share of outstanding IT per period,ratio,policy,TBD,0–1,Project-only conversion ceiling.,"§0.8, E-09",TBD
+PAR-081,theta_wait,Maximum acceptable redemption wait,hours or days,policy,TBD by redemption class,positive duration,Only applies to regimes with redemption rights.,"§11.5, E-07",TBD acceptance threshold
+PAR-085,theta_scale,Maximum accepted normalised scale divergence,ratio,policy/computational,TBD,non-negative,Only for pure proportional-scaling experiments.,"§15.6, E-12",TBD acceptance threshold
+PAR-086,theta_ess_unmet,Maximum essential unmet demand under registered crisis,share or quantity,policy,TBD,non-negative,Must be set before final crisis validation.,"§11, E-06/E-08",TBD acceptance threshold
+PAR-087,theta_recovery,Maximum accepted recovery duration,days or months,policy,TBD by crisis class,positive duration,Define recovery state entry/exit conditions.,"§11.7, E-08",TBD acceptance threshold
+PAR-088,q_E,Energy-capped comparator token denominator,kWh-equivalent/token,comparative model,"TBD, aligned with chosen denomination",positive,C-2 comparator parameter.,§19.13 E-13,TBD per comparator run
+PAR-089,q_C,Commodity comparator conversion constant,commodity unit/currency unit,comparative model,TBD by commodity,positive,C-3 comparator parameter.,§19.13 E-13,TBD per comparator run
+PAR-090,phi_pi,Fiat comparator inflation reaction coefficient,dimensionless,comparative policy,TBD,non-negative or calibrated range,C-1 comparator policy reaction parameter.,§19.13 E-13,TBD per comparator run
+PAR-091,phi_y,Fiat comparator output-gap reaction coefficient,dimensionless,comparative policy,TBD,non-negative or calibrated range,C-1 comparator policy reaction parameter.,§19.13 E-13,TBD per comparator run
