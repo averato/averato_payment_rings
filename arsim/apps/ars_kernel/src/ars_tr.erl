@@ -278,14 +278,16 @@ tr("TR-039", #{principal := Pr, ceiling := C}, S) ->
         _ -> {ok, [], fun(S1) -> S1#{ceilings => maps:put(Pr, C, maps:get(ceilings, S1, #{}))} end, []}
     end;
 
-tr("TR-040", #{agent := Ag, amount := X}, S = #{bridged := Br}) ->
+tr("TR-040", #{agent := Ag, amount := X}, S = #{bridged := Br, blocked := Bl}) ->
     case ars_state:participant(Ag, S) of
         #{type := agent, principal := Pr} ->
             Ceiling = maps:get(Pr, maps:get(ceilings, S, #{}), 0),
             Used = maps:get(Pr, Br, 0),
-            case pos(X) andalso Used + X =< Ceiling of
-                false -> {error, over_principal_ceiling};
-                true ->
+            case {sets:is_element(Pr, Bl), pos(X) andalso Used + X =< Ceiling} of
+                %% C8: a restricted principal moves no AVER to its agents (EnergyMint bridge_in, BLOCKED_UNSETTLED_DEBT)
+                {true, _} -> {error, principal_blocked};
+                {false, false} -> {error, over_principal_ceiling};
+                {false, true} ->
                     {ok, [{{ct, Pr}, -X}, {{ct, issuer}, X}, {{at, issuer}, -X}, {{at, Ag}, X}],
                      fun(S1) -> S1#{bridged := maps:put(Pr, Used + X, maps:get(bridged, S1))} end, []}
             end;

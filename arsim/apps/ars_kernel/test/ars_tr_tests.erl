@@ -67,6 +67,10 @@ agent_bridge_and_provider_loop_test() ->
     ?assertEqual(?K, bal({ct, h1}, S5)),
     ?assertEqual(3 * ?K, bal({at, a1}, S5)),
     ?assertMatch({error, over_principal_ceiling, _}, ars_tr:apply("TR-040", #{agent => a1, amount => 1}, S5)),
+    %% C8: a restricted principal moves no AVER to its agents, even within its ceiling (EnergyMint bridge_in)
+    S5r = ok("TR-039", #{principal => h1, ceiling => 4 * ?K}, S5),
+    ?assertMatch({error, principal_blocked, _},
+                 ars_tr:apply("TR-040", #{agent => a1, amount => 1}, S5r#{blocked := sets:add_element(h1, maps:get(blocked, S5r))})),
     %% the agent buys compute; the provider pays its electricity in AT; the rest returns to its CT
     S6 = ok("TR-041", #{from => a1, to => dc, amount => 2 * ?K}, S5),
     S7 = ok("TR-028", #{delivery_id => d2, producer => p1, consumer => dc, quantity => ?K}, S6),

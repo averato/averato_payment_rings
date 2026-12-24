@@ -45,7 +45,8 @@ tools/reproduce_history.sh debt_el rings    # one crisis, one economy
 tools/reproduce_history.sh all              # all ten, both economies: several hours
 ```
 
-Checked on 24 Dec 2026 with this repository's code: `ktb_bg euro` reproduced exactly. The run records do not name
+Checked on 24 Dec 2026 with this repository's code (including the TR-040 change of that day): **all ten crises in
+both economies, 20 runs, reproduced exactly** (`tools/reproduce_history.sh all`). The run records do not name
 the code version that made them; the reproduction check is the evidence that this code still gives these numbers. The
 runs are made by `ars_history` (`arsim/apps/ars_swarm/src/ars_history.erl`).
 

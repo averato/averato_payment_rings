@@ -246,7 +246,7 @@ The inventory and status levels of v0.0.4 §4 are unchanged (nothing is producti
 
 | Built today | Conflict | Required |
 |------------------------|------------------------|------------------------|
-| Citizens buy AVER for euros; merchants sell AVER back to producers for euros | C-2 (speculative currency conversion channel) and the Gate rule | Remove currency conversion (§11) |
+| Citizens buy AVER for euros; merchants sell AVER back to producers for euros | C-2 (speculative currency conversion channel) and the Gate rule | Remove currency conversion (§11). **Decided otherwise for now: OD-4 keeps the exchange through licensed producers until delivery issuance and credit are live** |
 | Chain transactions pay network fees in the chain's own coin, sponsored by the Ledger's gateway | C-3 (a fee exists, even if users do not see it) | Zero-fee execution at protocol level in our æternity fork, or a fee-free execution path; anti-spam by identity, quotas and rate limits (§6.4) |
 | Exchange discount (5 %) between kWh price and AVER price | Possible disguised fee | Kept while the exchange stays (OD-7); ends with it |
 | Test-city default handling via blocking | Compatible (blocking is a non-monetary consequence) | Keep |
