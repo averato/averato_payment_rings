@@ -42,7 +42,7 @@ interest-free credit, never from buying it for euros (once the transition ends),
 | Rule | Source |
 |---|---|
 | No interest, no financial speculation, zero transaction fees | OD-2 |
-| A household is never cut off from electricity for unsettled debt; it is restricted (no new credit or issuance) instead | C8 |
+| A household is never cut off from electricity for unsettled debt; it is restricted instead: no new credit and no moving AVER to its agents, while its consumption still creates AVER for its producer | C8 |
 | Electricity first: essential bills are settled before payments towards agents | S-9, S-10 |
 | Essential credit is interest-free and used only for electricity | S-13, C4 (the household signs each draw) |
 | No penalty or interest for a delay ("nothing is added for the delay") | FI-04 |
@@ -259,8 +259,7 @@ beside eagent; every shared vector file passing on both sides.
 | Agent Ring design | `docs/AGENT_RING.md` |
 | Metered sessions | `docs/METERED_SESSIONS.md` |
 | Offline payments | `docs/OFFLINE_PAYMENTS.md` |
-| The test city's state | `docs/TEST_CITY_STATE.md` |
 | Architecture, gates, and what production still needs | `docs/ARCHITECTURE.md` |
 | Investment eAgent | `docs/INVESTMENT_AGENT.md` |
 | Result formats for TechUpgrade | `docs/RESULTS_FORMAT.md`, `docs/POLICY_FORMAT.md`, `docs/REPLAY_FORMAT.md`, `docs/HISTORY_FORMAT.md` |
-| The Ledger's specification | platform `docs/AVERATO_LEDGER_SPEC.md` |
+| The Ledger's specification | `docs/AVERATO_LEDGER_SPEC.md` in [averato_ledger](https://github.com/averato/averato_ledger) |

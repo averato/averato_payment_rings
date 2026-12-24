@@ -58,7 +58,7 @@ TR-033–TR-035, TR-040–TR-042, escrow)
 - **Wording rules** (FI-04, OD-2):
   - never "fee", "charge", "penalty" or "late";
   - credit always says "interest-free";
-  - lateness is described only as "no new credit or issuance until it is settled".
+  - lateness is described only as "no new credit until it is settled" (and no moving AVER to agents).
 
 ## 2. Texts
 
@@ -121,7 +121,7 @@ the words are shown to the person.
 
 | Code | EN | BG |
 |---|---|---|
-| `BLOCKED_UNSETTLED_DEBT` (C8: for households this is the whole effect; their supply is never stopped) | Your electricity bill for {cycle} is not settled. Until it is, no new credit or issuance. Settle it to continue. | Сметката ви за ток за {cycle} не е платена. Докато не бъде, няма нов кредит и ново издаване. Платете я, за да продължите. |
+| `BLOCKED_UNSETTLED_DEBT` (C8: for households this is the whole effect; their supply is never stopped) | Your electricity bill for {cycle} is not settled. Until it is, no new credit and no moving AVER to your agents. Settle it to continue. | Сметката ви за ток за {cycle} не е платена. Докато не бъде, няма нов кредит и прехвърляне на AVER към агентите ви. Платете я, за да продължите. |
 | `ESSENTIAL_FIRST_CAP` | Your electricity bill comes first: you can move at most {headroom} AVER to your agents now. | Сметката за ток е с предимство: сега можете да прехвърлите най-много {headroom} AVER към агентите си. |
 | `CEILING_EXCEEDED` | This would take your agents above your limit of {ceiling} AT. | Това ще надхвърли ограничението ви за агентите от {ceiling} AT. |
 | `OVER_PERIOD_CAP` | Your agents have used their limit for this period ({ceiling} AT). | Агентите ви са изчерпали ограничението си за този период ({ceiling} AT). |

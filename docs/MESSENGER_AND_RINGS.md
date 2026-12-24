@@ -3,8 +3,8 @@
 **Date:** 12 December 2026
 **Status:** analysis; the owner decided D-1 to D-4 on 12 December 2026 (§5). Nothing is changed in either system by this document
 **Read:**
-- Averato Messenger, `tuadmin/averato_payment_messenger` at `9c7c33b`: README, `docs/ARCHITECTURE.md`, `docs/MARKETPLACE.md`,
-  `docs/TEST_CITY.md`, `frontend/src/lib/aver.js`, `frontend/src/components/AverView.jsx`;
+- Averato Messenger ([averato_payment_messenger](https://github.com/averato/averato_payment_messenger)): README, `docs/ARCHITECTURE.md`,
+  `docs/MARKETPLACE.md`, `frontend/src/lib/aver.js`, `frontend/src/components/AverView.jsx`;
 - Payment Rings specification v0.0.6 (draft) and the simulator arsim.
 
 The owner has decided that **the messenger will be the only instrument citizens use to pay inside the Averato ecosystem**.
@@ -176,7 +176,7 @@ All calls are citizen-scope: the signed-in person only (C3). Amounts are µAVER 
   AVER and debt. `kwh_unmatched` is the rest of the meter's reading, not owed in AVER. The Ledger service can compute it
   from the meter readings it already receives.
 - **C8 DECIDED (owner, 13 Dec 2026), Ledger change made (averato_city_platform 3f50d1d, not deployed):**
-  - `blocked`/`status: "blocked"` mean *restricted*: debt from an earlier cycle, so no new credit or issuance. This is
+  - `blocked`/`status: "blocked"` mean *restricted*: debt from an earlier cycle, so no new credit and no moving AVER to agents (a household's consumption still creates AVER for its producer). This is
     EnergyMint's `restricted()`, for every consumer.
   - `supply_stop` is true only for a company that the producer's relay should stop (EnergyMint `blocked()`).
   - `household` is true for a household; for a household `supply_stop` is always false.
@@ -185,7 +185,7 @@ All calls are citizen-scope: the signed-in person only (C3). Amounts are µAVER 
   supply to this consumer be stopped now?", and a blocked consumer's new deliveries are refused. For households this
   contradicts:
   - the rings' requirement that no household loses electricity (S-13, S-16, S-21);
-  - `BLOCKED_UNSETTLED_DEBT`'s words ("no new credit or issuance").
+  - `BLOCKED_UNSETTLED_DEBT`'s words ("no new credit and no moving AVER to your agents").
 
   Before households are consumers (C2), the owner must decide (**C8**). The proposal: for households, overdue debt is
   first drawn from the essential credit line (C4). If that is exhausted, the household stays supplied and only new credit

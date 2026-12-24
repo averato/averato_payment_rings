@@ -49,7 +49,9 @@ We would rather you criticise the model than trust it. Open an issue (see CONTRI
 - **Licence:** Apache-2.0 (LICENSE). "Averato" is a name of Averato and is not licensed (NOTICE).
 - **Third parties:** THIRD_PARTY_LICENSES.md.
 - **Security:** SECURITY.md.
-- **Contributing:** CONTRIBUTING.md (DCO sign-off).
+- **Contributing:** CONTRIBUTING.md (DCO sign-off). To say the model is wrong somewhere, or to propose an experiment,
+  open an issue: there is a form for each.
+- **Citing:** CITATION.cff (GitHub shows "Cite this repository").
 - **Conduct:** CODE_OF_CONDUCT.md.
 - **Contact:** contact@averato.com.
 
@@ -64,7 +66,9 @@ We would rather you criticise the model than trust it. Open an issue (see CONTRI
 | `docs/` | Data formats (results, replays, history, policy), the architecture, the Agent and Investor rings |
 | `viz/` | The process view: animated replays of runs |
 
-Results are published as release files: every run with its parameters, seed and code version.
+**Results:** the historical-crisis check (ten real crises, both economies) and its replays are in `results/`, with
+what each file is in `results/README.md` and a script that reruns a crisis and compares it with the published run
+(`tools/reproduce_history.sh`). The other results the documents mention are not published yet.
 
 ## arsim
 
@@ -140,7 +144,7 @@ with Zipf sizes, Pareto income classes, local and national firms, regional produ
 reports by region group (HQ / other) and the Ledger load. Cost grows with the number of regions, not households: 100 M
 households (400 regions, 4,000 cohorts) run a year in a few minutes; 30 runs to 100 M took 8.5 minutes on PQCF.
 Kernel scaling: per-debtor debt index and running total (invariant I11), and an optional touched-only check per
-transition with a full check every simulated day. Results of the first sweeps: `results/2026-12-11/`.
+transition with a full check every simulated day. The first sweeps' results are not published yet.
 
 **Individual participants on eSE** (`ars_swarm`, the public eSE 0.7.0; AI households ask an OpenAI-compatible model through eSE's model gate, `ars_model_openai`): every household, firm,
 producer, provider and AI agent is an eSE entity stepped once a simulated day; it proposes, and the arsim kernel —
@@ -148,14 +152,14 @@ an on_step hook after eSE's barrier — applies all proposals in a fixed order a
 agents and the Ledger will in the real system. Identical runs whatever the partitioning; about 13 µs per applied
 transition (10,000 households: 30 s per simulated month). Crisis scenarios C-B, C-C, C-D and C-E
 (`ars_swarm_crisis`) are scheduled as eSE clock events: faults injected into participants, governance actions given to
-the Ledger; a crisis matrix of 26 runs is in `results/2026-12-11/crisis_matrix.*` and findings F-7–F-9. Next: real
-AI agents (eagent owners) in the Agent Ring, their approvals decided by a recorded simulated owner.
+the Ledger; a crisis matrix of 26 runs gave findings F-7–F-9 (its results are not published yet). Real AI agents (eAgent
+owners) followed in the Agent Ring, their approvals decided by a recorded simulated owner.
 
 **Finding from S1:** with prefunded agents (AT-3), CT bridged into AT stays backed by the same debts, so spec E-085
-holds for **CT + AT together**, not for CT alone (to be recorded in spec v0.0.6).
+holds for **CT + AT together**, not for CT alone (recorded in spec v0.0.6).
 
-Next: the crisis scenarios C-A–C-E; a loss-fund target size in the kernel (F-3); investors and capacity series in the economy; stochastic behaviour (D1) on PQCF's seeded
-streams.
+The sections above follow the order the simulator was built in. What came after them, and what is still open, is in
+`specification/FINDINGS_arsim_for_v0.0.6.md` (findings F-1 to F-35) and `plan/`.
 
 PQCF is the platform for complex mathematics in all Averato projects: capabilities it lacks are implemented in PQCF
 itself (plan §3.5), never as private copies here.

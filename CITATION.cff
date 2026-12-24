@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this model, its simulator or its results, please cite it as below."
+title: "Averato Payment Rings: specification, economic model and simulator (arsim)"
+type: software
+authors:
+  - name: "Averato"
+    email: "contact@averato.com"
+repository-code: "https://github.com/averato/averato_payment_rings"
+license: Apache-2.0
+version: "0.0.6"
+date-released: "2026-12-24"
+abstract: >-
+  A payment design in three rings (Consumer Ring AVER, 1 AVER = 1 kWh; Agent Ring AVERa; Investor Ring AVERi) with
+  no interest, no speculation and no fees, and arsim, the simulator that checks its rules against synthetic and
+  historical crises. A model, not a forecast: see the README for its limits.
+keywords:
+  - payment systems
+  - mutual credit
+  - economic resilience
+  - agent-based simulation
+  - energy-backed currency
